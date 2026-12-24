@@ -235,9 +235,19 @@ def predict():
                 df_perfiles[col] = df_perfiles[col].fillna(0)
 
         # ── Predicción ─────────────────────────────────────────────────────
-        X        = df_perfiles[FEATURE_COLUMNS].values
+        import numpy as np
+        X = df_perfiles[FEATURE_COLUMNS].values.astype(float)
+
+        # Reemplazar NaN/inf antes de escalar (ej: columnas con coma decimal mal parseada)
+        X = np.nan_to_num(X, nan=0.0, posinf=0.0, neginf=0.0)
+
         X_scaled = _scaler.transform(X)
-        probs    = _model.predict_proba(X_scaled)[:, 1]
+
+        # El StandardScaler produce NaN cuando σ=0 en entrenamiento (ej: Materias_Sin_Parcial siempre 0).
+        # En ese caso la feature no aporta información: reemplazamos NaN por 0 (neutro para el modelo).
+        X_scaled = np.nan_to_num(X_scaled, nan=0.0, posinf=0.0, neginf=0.0)
+
+        probs = _model.predict_proba(X_scaled)[:, 1]
 
         df_perfiles = df_perfiles.reset_index(drop=True)
         resultados = []
