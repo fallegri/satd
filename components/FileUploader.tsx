@@ -10,18 +10,16 @@ interface FileUploaderProps {
 const MAX_SIZE = 40 * 1024 * 1024 // 40 MB
 
 const COLUMNAS_REQUERIDAS = [
-  { nombre: 'Ci Estudiante',  tipo: 'Texto',   ejemplo: '12345678',                desc: 'Cédula o carnet del alumno' },
-  { nombre: 'Sigla Maestra',  tipo: 'Texto',   ejemplo: 'SIS-101',                 desc: 'Código de la materia' },
-  { nombre: 'Carrera',        tipo: 'Texto',   ejemplo: 'Ingeniería de Sistemas',  desc: 'Nombre de la carrera' },
-  { nombre: 'Cantidad S/R',   tipo: 'Número',  ejemplo: '3',                       desc: 'Clases sin razón / tardías' },
+  { nombre: 'Ci Estudiante', tipo: 'Texto',  ejemplo: '12345678',               desc: 'Cédula o carnet del alumno' },
+  { nombre: 'Sigla Maestra', tipo: 'Texto',  ejemplo: 'SIS-101',                desc: 'Código de la materia' },
+  { nombre: 'Carrera',       tipo: 'Texto',  ejemplo: 'Ingeniería de Sistemas', desc: 'Nombre de la carrera' },
+  { nombre: 'Cantidad S/R',  tipo: 'Número', ejemplo: '3',                      desc: 'Clases con inscripción tardía / sin razón' },
+  { nombre: 'Parcial1',      tipo: 'Número', ejemplo: '75',                     desc: 'Nota del primer parcial (0–100). Vacío = sin nota' },
+  { nombre: 'Parcial2',      tipo: 'Número', ejemplo: '68',                     desc: 'Nota del segundo parcial (0–100). Vacío = sin nota' },
 ]
 
-const COLUMNAS_OPCIONALES = [
-  { nombre: 'Parcial1',              tipo: 'Número', ejemplo: '75',   desc: 'Nota del primer parcial (0–100)' },
-  { nombre: 'Parcial2',              tipo: 'Número', ejemplo: '68',   desc: 'Nota del segundo parcial (0–100)' },
-  { nombre: 'Nota Acumulada',        tipo: 'Número', ejemplo: '71.5', desc: 'Nota final acumulada' },
-  { nombre: 'Porcentaje Asistencia', tipo: 'Número', ejemplo: '92',   desc: 'Porcentaje de asistencia (0–100)' },
-]
+// El modelo no usa Nota Acumulada ni Porcentaje Asistencia — se ignoran si están presentes
+const COLUMNAS_OPCIONALES: { nombre: string; tipo: string; ejemplo: string; desc: string }[] = []
 
 export default function FileUploader({ onFileSubmit, isLoading }: FileUploaderProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
@@ -134,18 +132,18 @@ export default function FileUploader({ onFileSubmit, isLoading }: FileUploaderPr
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-5">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-gray-700">Formato del archivo CSV</h3>
-            <span className="text-xs text-gray-400">Separador: punto y coma (;)</span>
+            <span className="text-xs text-gray-400">Separador: punto y coma (;) o coma (,)</span>
           </div>
 
           {/* Columnas requeridas */}
           <div>
-            <p className="text-xs font-semibold text-red-600 uppercase tracking-wide mb-2">
-              Columnas requeridas
+            <p className="text-xs font-semibold text-indigo-600 uppercase tracking-wide mb-2">
+              Columnas del archivo CSV
             </p>
             <div className="overflow-x-auto">
-              <table className="w-full text-xs" aria-label="Columnas requeridas">
+              <table className="w-full text-xs" aria-label="Columnas del CSV">
                 <thead>
-                  <tr className="bg-red-50 text-gray-600">
+                  <tr className="bg-indigo-50 text-gray-600">
                     <th className="px-3 py-2 text-left font-medium rounded-tl-lg">Columna</th>
                     <th className="px-3 py-2 text-left font-medium">Tipo</th>
                     <th className="px-3 py-2 text-left font-medium">Ejemplo</th>
@@ -166,35 +164,6 @@ export default function FileUploader({ onFileSubmit, isLoading }: FileUploaderPr
             </div>
           </div>
 
-          {/* Columnas opcionales */}
-          <div>
-            <p className="text-xs font-semibold text-indigo-600 uppercase tracking-wide mb-2">
-              Columnas opcionales — mejoran la predicción
-            </p>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs" aria-label="Columnas opcionales">
-                <thead>
-                  <tr className="bg-indigo-50 text-gray-600">
-                    <th className="px-3 py-2 text-left font-medium rounded-tl-lg">Columna</th>
-                    <th className="px-3 py-2 text-left font-medium">Tipo</th>
-                    <th className="px-3 py-2 text-left font-medium">Ejemplo</th>
-                    <th className="px-3 py-2 text-left font-medium rounded-tr-lg">Descripción</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {COLUMNAS_OPCIONALES.map((col) => (
-                    <tr key={col.nombre} className="border-t border-gray-100">
-                      <td className="px-3 py-2 font-mono font-semibold text-gray-800">{col.nombre}</td>
-                      <td className="px-3 py-2 text-gray-500">{col.tipo}</td>
-                      <td className="px-3 py-2 font-mono text-indigo-600">{col.ejemplo}</td>
-                      <td className="px-3 py-2 text-gray-500">{col.desc}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
           {/* Notas adicionales */}
           <div className="bg-amber-50 rounded-xl p-4 text-xs text-amber-800 space-y-1">
             <p className="font-semibold">Notas importantes</p>
@@ -202,8 +171,9 @@ export default function FileUploader({ onFileSubmit, isLoading }: FileUploaderPr
               <li>Cada fila es <strong>una materia</strong> de un estudiante — un estudiante puede tener varias filas.</li>
               <li>El sistema acepta nombres de columnas con variaciones (mayúsculas, acentos, guiones).</li>
               <li>Los decimales pueden ir con coma (<code>71,5</code>) o punto (<code>71.5</code>).</li>
-              <li>Las celdas vacías en Parcial1 o Parcial2 se cuentan como materia sin nota.</li>
-              <li>El separador debe ser punto y coma <code>;</code> — Excel lo exporta así en español.</li>
+              <li>Una celda vacía en Parcial1 o Parcial2 se cuenta como materia sin nota rendida.</li>
+              <li>El separador puede ser punto y coma <code>;</code> o coma <code>,</code> — ambos funcionan.</li>
+              <li><strong>Nota Acumulada y Porcentaje Asistencia son ignorados</strong> aunque estén en el archivo.</li>
             </ul>
           </div>
         </div>
