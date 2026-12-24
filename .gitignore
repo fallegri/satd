@@ -8,9 +8,10 @@ node_modules/
 out/
 dist/
 
-# Modelos ML — no se suben al repo (ver models/README.md)
-*.pkl
-*.joblib
+# Modelos ML — incluidos en el repo (son < 2 KB en total)
+# Si en el futuro el modelo crece, moverlos a Vercel Blob
+!models/*.pkl
+!models/*.joblib
 
 # Variables de entorno
 .env
