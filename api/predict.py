@@ -174,8 +174,11 @@ def calcular_carrera_mayor_riesgo(df_res: pd.DataFrame) -> str:
 
 @app.route('/api/predict', methods=['POST'])
 def predict():
+    print(f"[predict] Request recibido", flush=True)
+
     # ── Verificar modelos ──────────────────────────────────────────────────
     if _artifacts_error or _model is None or _scaler is None:
+        print(f"[predict] Modelos no disponibles: {_artifacts_error}", flush=True)
         resp = make_response(jsonify({
             'error': 'Artefactos del modelo no disponibles. Ejecuta el pipeline de entrenamiento primero.',
             'detalle': _artifacts_error,
@@ -285,8 +288,9 @@ def predict():
         return _security_headers(resp)
 
     except Exception as e:
-        print(f"[predict] ERROR:\n{traceback.format_exc()}")
-        resp = make_response(jsonify({'error': 'Error interno', 'detalle': str(e)}), 500)
+        tb = traceback.format_exc()
+        print(f"[predict] ERROR COMPLETO:\n{tb}", flush=True)
+        resp = make_response(jsonify({'error': f'Error interno: {str(e)}', 'detalle': tb}), 500)
         return _security_headers(resp)
 
 
